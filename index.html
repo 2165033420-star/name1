@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>姓名释义查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f7 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .card {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1e3c5c;
+            padding: 1.8rem 2rem 1.6rem;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.4rem;
+        }
+
+        .header .sub {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            display: inline-block;
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .content {
+            padding: 2rem 1.8rem 2.2rem;
+        }
+
+        .search-area {
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            background: #f0f3f8;
+            border-radius: 3rem;
+            padding: 0.3rem;
+            border: 1px solid #cfdee9;
+            transition: 0.2s;
+        }
+
+        .input-group:focus-within {
+            border-color: #1e3c5c;
+            box-shadow: 0 0 0 3px rgba(30,60,92,0.2);
+            background: #ffffff;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-weight: 500;
+            color: #1a2c3e;
+        }
+
+        .input-group input::placeholder {
+            color: #8ba0b0;
+            font-weight: 400;
+        }
+
+        .input-group button {
+            background: #1e3c5c;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2.5rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-right: 0.3rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .input-group button:hover {
+            background: #0f2c44;
+            transform: scale(0.97);
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: #5b7a94;
+            margin-top: 0.6rem;
+            margin-left: 0.8rem;
+        }
+
+        .result-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.5rem 1.6rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2edf2;
+            transition: 0.2s;
+        }
+
+        .result-name {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #1e3c5c;
+            border-left: 5px solid #c7a46b;
+            padding-left: 1rem;
+            margin-bottom: 1.2rem;
+            word-break: break-word;
+        }
+
+        .result-meaning {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #2c3f4f;
+            background: #fafcfd;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            border-left: 3px solid #b8cfdc;
+        }
+
+        .meaning-text {
+            margin-bottom: 0.5rem;
+        }
+
+        .etymology {
+            font-size: 0.85rem;
+            color: #5f7f97;
+            margin-top: 0.75rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #cbdde6;
+            font-style: normal;
+        }
+
+        .not-found {
+            color: #b1624b;
+            background: #fff4ef;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #7d97ab;
+            padding: 1rem 1.5rem 1.5rem;
+            border-top: 1px solid #e2edf2;
+            margin-top: 0.8rem;
+        }
+
+        @media (max-width: 550px) {
+            .content {
+                padding: 1.5rem;
+            }
+            .result-name {
+                font-size: 1.5rem;
+            }
+            .input-group button {
+                padding: 0.6rem 1.2rem;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>📖 名 · 有本</h1>
+        <div class="sub">姓名训诂释义</div>
+    </div>
+    <div class="content">
+        <div class="search-area">
+            <div class="input-group">
+                <input type="text" id="nameInput" placeholder="输入姓名" autocomplete="off">
+                <button id="searchBtn">查询释义</button>
+            </div>
+            <div class="hint">✨ 依据《说文解字》及传统命名文化，严谨释义</div>
+        </div>
+        <div id="resultContainer" class="result-card fade-in">
+        </div>
+        <footer>
+            📚 依据《说文解字》《现代汉语词典》及传统命名文化考释 | 精确匹配姓名
+        </footer>
+    </div>
+</div>
+
+<script>
+    const nameMeaningMap = new Map([
+        ["李增垠", "“李”为姓，源出皋陶之后。“增”本义增加、增添，《说文》：“增，益也。”寓意不断积累、日益精进。“垠”指边际、界限，《说文》：“垠，地垠也。一曰岸也。”合而观之，取意突破界限、拓展学术疆域，与语言学探索未知、追求卓越的精神相契合。象征学无止境、志存高远。"],
+        ["刘倩", "“刘”为姓，源出尧之后。“倩”本义古代男子的美称，后多形容女子姿态美好，含笑靥动人意。《说文》：“倩，人美字。”寓意容貌秀美、才情出众。"],
+        ["李浩", "“浩”指水势浩大，引申为胸怀宽广、正气凛然。《说文》：“浩，浇也。”段玉裁注引作“浩浩，大水貌”。寓意志向远大、气度不凡。"],
+        ["班晓晓", "“班”姓，源自楚国令尹斗班。“晓”本义天明，引申为通晓、明白。叠名“晓晓”强调明理、聪慧，取“晓之以理”之意。"],
+        ["宋浩天", "“浩天”即浩大之天，取天地广阔、前程无量之义。传统命名中“天”常表崇高，“浩”表广博，寓意襟怀开阔、成就非凡。"],
+        ["彭越", "“彭”姓，“越”本义度过、超过，亦为周代诸侯国名。《说文》：“越，度也。”寓意超越自我、卓越不凡。与西汉名将彭越同名，显英武之气。"],
+        ["曾圆语", "“圆”指周全、圆满；“语”即言语、谈论。名字合意为言语圆融、表达得体。体现语言学专业中追求沟通和谐、思虑周全之意。"],
+        ["王蔓", "“蔓”本义藤蔓，引申为蔓延、滋长。《说文》：“蔓，葛属。”取名取柔韧绵长、生生不息之象，寓意生命力旺盛、持之以恒。"],
+        ["李远方", "“远方”即遥远之地，象征志在四方、胸怀高远。出自《诗经》“行迈靡靡，中心摇摇”之远方意象，寓意抱负远大。"],
+        ["王一然", "“一”为万物之始，表专一、统一；“然”为如此、自然。“一然”取自“道法自然”，寓意言行一致、顺应本真，典雅含蓄。"],
+        ["方佳璇", "“佳”美好，“璇”为美玉（北斗第二星名）。《说文》：“璇，美玉也。”合喻品德如玉、才学兼优，光彩照人。"],
+        ["杨晓敏", "“晓”明晓，“敏”敏捷、聪慧。《论语》：“敏于事而慎于言”。寓意通达事理、反应迅捷，学业精进。"],
+        ["高钰凤", "“钰”为珍宝，《五音集韵》：“钰，宝也。”“凤”为神鸟，象征祥瑞高贵。合喻人中龙凤，珍贵出众。"],
+        ["张润茜", "“润”滋润、润泽，表恩泽、文采；“茜”为茜草，根可作红色染料，代指鲜艳美丽。寓意文采润泽、光彩绚烂。"],
+        ["张笑笑", "叠名“笑笑”，取欢笑、乐观之意。《诗经·大雅》：“笑言自若”。体现开朗豁达的性格，亦有语言学中“笑”作为非言语交际的联想。"],
+        ["张琳", "“琳”为美玉，《说文》：“琳，美玉也。”寓意品德高洁、才质华美，常见于女性命名。"],
+        ["詹佳虹", "“佳”美好，“虹”为彩虹，古人以为龙蛇之属，象征绚丽多姿、沟通天地。寓意才情绚烂、桥梁之意（与语言沟通相契）。"],
+        ["郝琼瑶", "“琼瑶”皆美玉，《诗经·卫风·木瓜》：“投我以木桃，报之以琼瑶。”喻珍贵美好，亦表回报恩义，寓意德才双馨。"],
+        ["李天悦", "“天悦”即上天喜悦、自然愉悦。取“悦”字，常出自《论语》“学而时习之，不亦说（悦）乎”，寓意乐学向上、心境通达。"],
+        ["陈杰", "“杰”本义才智出众之人，《说文》：“杰，傲也。”引申为俊杰、杰出。寓意才能超群，卓尔不拔。"],
+        ["刘丹", "“丹”为朱砂，亦指赤诚。《说文》：“丹，巴越之赤石也。”取名象征赤诚、忠心，又喻学业红火、心意真挚。"],
+        ["王晓如", "“晓”明晓，“如”如同、顺从。合意为洞明事理、从善如流。取“如”字常体现儒家中庸之道。"],
+        ["万宁静", "“宁静”出自诸葛亮《诫子书》：“非淡泊无以明志，非宁静无以致远。”寓意心境平和、专注致远，与语言学治学精神相合。"],
+        ["唐敬惟", "“敬”恭敬、谨慎，“惟”思考、唯一。《论语》：“敬事而信”。“敬惟”取意谨慎思虑、敬业专一，寓意治学严谨。"],
+        ["韩雪荟", "“雪”象征纯洁，“荟”草木繁盛，引申为精华荟萃。《说文》：“荟，草多貌。”合意为才德荟萃、品格高洁。"],
+        ["韩雪雪", "叠名“雪雪”，以雪之洁白喻品性高洁、心灵纯净。叠音增强清雅之感。"],
+        ["高蕊", "“蕊”为花心，引申为花蕾，象征含苞待放、才华初绽。《广韵》：“蕊，花蕊也。”寓意细腻美好、生机盎然。"],
+        ["王小彤", "“彤”为朱红色，古时用以漆饰器物，代指鲜明、热烈。《说文》：“彤，丹饰也。”寓意朝气蓬勃、光采夺目。"],
+        ["闫淑佳", "“淑”贤淑、善良，《诗经·关雎》：“窈窕淑女”。“佳”美好。合喻品性温良、才德兼美。"],
+        ["王晶晶", "“晶”为光亮，三“日”表光明灿烂。叠名“晶晶”喻光彩照人、聪慧明澈。"],
+        ["汪高峰", "“高峰”即高山之巅，象征成就顶点、学术至高。《礼记》：“高山仰止”。寓意追求卓越、勇攀高峰。"],
+        ["徐忆澄", "“忆”记忆、思念，“澄”水清静，引申为心境澄明。合意为忆念清澈、心无杂念，与语言认知研究相契。"],
+        ["王彬彬", "“彬彬”文质兼备貌。《论语·雍也》：“文质彬彬，然后君子。”寓意学识与品德俱佳，举止文雅。"],
+        ["段英杰", "“英”花朵、杰出人才，“杰”才智出众。“英杰”即英雄豪杰，寓意才德超群，堪当大任。"],
+        ["李桐", "“桐”为梧桐，传说凤凰非梧桐不栖，象征高洁、祥瑞。《诗经·卷阿》：“梧桐生矣，于彼朝阳。”寓意品格清正，前途光明。"],
+        ["龚雪琦", "“雪”纯洁，“琦”美玉。《说文》：“琦，玉名。”合喻品如白雪、质如美玉，美好珍贵。"],
+        ["李冰冰", "叠名“冰冰”，冰为晶莹剔透之物，喻品性高洁、心思明澈。叠音易记，有清爽利落之意。"],
+        ["曹雅", "“雅”正也，合乎规范，亦指高雅。《诗经》有《大雅》《小雅》。寓意举止文雅、学问纯正。"],
+        ["刘欣", "“欣”喜悦、欣欣向荣。《说文》：“欣，笑喜也.”寓意乐观向上、学业有成。"],
+        ["唐娟", "“娟”姿态柔美、秀丽。《说文》：“娟，婵娟也。”多用于女性命名，喻容貌秀丽、性情温婉。"],
+        ["皇甫鑫月", "“皇甫”复姓，源自周代。“鑫”为金多兴盛，表财富繁荣；“月”皎洁、圆满。合喻富贵圆满、清辉朗照。"],
+        ["王明杰", "“明”光明、明察，“杰”杰出。合意为明智杰出，寓意见识卓越、才华出众。"],
+        ["蒋瑜婷", "“瑜”美玉，《说文》：“瑜，瑾瑜也。”“婷”形容女子体态优美。合喻如玉之润、仪态娴雅。"],
+        ["靳天鸽", "“天”至高，“鸽”象征和平、信使。名字取“天鸽”意象，寓意传递佳音、沟通和平，与语言学传播功能呼应。"],
+        ["王婧", "“婧”女子纤弱苗条，亦含才思。《说文》：“婧，女有才也。”寓意才貌双全。"],
+        ["唐峥轶", "“峥”高峻，形容超越不凡；“轶”超过、散失，通“逸”，有超脱之意。《史记》有“轶伦”。合喻超群拔萃、气度非凡。"],
+        ["庞家伟", "“家伟”即家中的伟才，寓意家族之栋梁、成就卓越。“伟”本义高大、非凡。"],
+        ["孟琦琦", "“琦”美玉。叠名“琦琦”强调珍贵美好，取双玉辉映之意，寓意双倍珍贵、光彩耀目。"],
+        ["张莹莹", "“莹”玉色光亮、晶莹剔透。《说文》：“莹，玉色。”叠名“莹莹”喻清透明亮、才德昭彰。"]
+    ]);
+
+    function normalizeName(raw) {
+        return raw.trim();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function displayWelcome() {
+        const container = document.getElementById('resultContainer');
+        container.innerHTML = `
+            <div class="result-name">📖 姓名释义</div>
+            <div class="result-meaning">
+                <div class="meaning-text">✨ 请在上方输入框中输入您的姓名，点击“查询释义”即可获得严谨的姓名考据。</div>
+                <div class="etymology">📜 依据《说文解字》《现代汉语词典》及传统命名文化考释。</div>
+            </div>
+        `;
+        container.classList.remove('fade-in');
+        void container.offsetWidth;
+        container.classList.add('fade-in');
+    }
+
+    function displayResult(name) {
+        const container = document.getElementById('resultContainer');
+        const normalized = normalizeName(name);
+        
+        if (normalized === "") {
+            displayWelcome();
+            return;
+        }
+
+        const meaning = nameMeaningMap.get(normalized);
+        if (meaning) {
+            container.innerHTML = `
+                <div class="result-name">✨ ${escapeHtml(normalized)}</div>
+                <div class="result-meaning">
+                    <div class="meaning-text">📜 ${escapeHtml(meaning)}</div>
+                    <div class="etymology">🔍 依据《说文解字》《现代汉语词典》及传统命名文化考释。</div>
+                </div>
+            `;
+        } else {
+            const allNames = Array.from(nameMeaningMap.keys());
+            const maybeMatch = allNames.find(n => n.includes(normalized) || normalized.includes(n));
+            let suggestionHtml = '';
+            if (maybeMatch) {
+                suggestionHtml = `<div style="margin-top: 12px; font-size:0.85rem;">💡 您是否想查询 “${maybeMatch}” ？请准确输入姓名全称。</div>`;
+            } else {
+                suggestionHtml = `<div style="margin-top: 12px; font-size:0.85rem;">📌 请确认姓名书写正确（无错别字或多余符号）。</div>`;
+            }
+            container.innerHTML = `
+                <div class="result-name">❓ 未收录</div>
+                <div class="result-meaning not-found" style="background:#fff4ef;">
+                    <div class="meaning-text">未找到“${escapeHtml(normalized)}”的释义。</div>
+                    ${suggestionHtml}
+                    <div class="etymology" style="border:none; margin-top:12px;">📖 请核对后重试。</div>
+                </div>
+            `;
+        }
+        container.classList.remove('fade-in');
+        void container.offsetWidth;
+        container.classList.add('fade-in');
+    }
+
+    const searchBtn = document.getElementById('searchBtn');
+    const nameInput = document.getElementById('nameInput');
+
+    function handleSearch() {
+        const rawName = nameInput.value;
+        displayResult(rawName);
+    }
+
+    searchBtn.addEventListener('click', handleSearch);
+    nameInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSearch();
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        displayWelcome();
+    });
+</script>
+</body>
+</html>
